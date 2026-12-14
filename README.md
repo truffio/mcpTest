@@ -23,3 +23,12 @@ docker compose up -d --build
 ```
 
 The compose file binds to `127.0.0.1:8000`; put a TLS reverse proxy (Caddy, nginx, Traefik) in front and point MCP clients at `https://your-domain/mcp`. The server has no authentication.
+
+## Tests
+
+```sh
+pip install -r requirements-dev.txt
+python -m pytest -v
+```
+
+Set `MCP_URL=https://testmcp.parjupiter.cloud/mcp` to run the protocol tests against the deployed server. Step-by-step instructions for AI agents are in [AGENTS.md](AGENTS.md).
