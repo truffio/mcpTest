@@ -1,0 +1,30 @@
+# VPS deployment behind the existing Traefik reverse proxy (network "proxy").
+# DNS: wildcard *.parjupiter.cloud already points at the VPS.
+#
+#   docker compose -f docker-compose.vps.yml up -d --build
+#
+# MCP endpoint: https://testmcp.parjupiter.cloud/mcp
+# TRAEFIK_CERTRESOLVER must match the resolver name in Traefik's static config.
+services:
+  testmcp:
+    build: .
+    image: mcptest:latest
+    container_name: testmcp
+    restart: unless-stopped
+    networks: [proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - traefik.http.services.testmcp.loadbalancer.server.port=8000
+      # HTTP
+      - traefik.http.routers.testmcp.rule=Host(`testmcp.parjupiter.cloud`)
+      - traefik.http.routers.testmcp.entrypoints=web
+      # HTTPS
+      - traefik.http.routers.testmcp-secure.rule=Host(`testmcp.parjupiter.cloud`)
+      - traefik.http.routers.testmcp-secure.entrypoints=websecure
+      - traefik.http.routers.testmcp-secure.tls=true
+      - traefik.http.routers.testmcp-secure.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
+
+networks:
+  proxy:
+    external: true
