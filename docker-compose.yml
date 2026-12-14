@@ -1,0 +1,9 @@
+services:
+  mcp:
+    build: .
+    image: montreal-toy-mcp:latest
+    restart: unless-stopped
+    ports:
+      # Bound to localhost: put a TLS reverse proxy (Caddy, nginx, Traefik) in front.
+      # Change to "8000:8000" to expose it directly.
+      - "127.0.0.1:8000:8000"
